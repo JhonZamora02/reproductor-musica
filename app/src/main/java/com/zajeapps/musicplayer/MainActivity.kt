@@ -58,7 +58,9 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Dispositivo.iniciar(this)
         Ajustes.cargar(this)
+        Favoritas.cargar(this)
         Anuncios.cargar(this)
         enableEdgeToEdge()
         setContent {
@@ -367,6 +369,7 @@ fun AppMusica() {
                             canciones = canciones,
                             cargado = cargado,
                             listas = listas,
+                            idActual = actual?.id,
                             onReproducir = alReproducir,
                             onAgregarALista = agregarALista,
                             onCrearListaConCanciones = crearListaConCanciones,

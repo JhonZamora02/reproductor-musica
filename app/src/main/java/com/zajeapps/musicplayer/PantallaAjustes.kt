@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -30,7 +31,7 @@ private fun Seccion(titulo: String) {
         titulo,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 20.dp, bottom = 4.dp)
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp)
     )
 }
 
@@ -65,98 +66,122 @@ fun PantallaAjustes() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("Ajustes", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Ajustes",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+        )
 
         Seccion("Tema")
-        ModoTema.entries.forEach { modo ->
-            FilaOpcion(
-                texto = modo.etiqueta,
-                seleccionada = Ajustes.modoTema == modo,
-                onClick = { Ajustes.ponerModoTema(context, modo) }
-            )
-        }
+        Tarjeta {
+            ModoTema.entries.forEach { modo ->
+                FilaOpcion(
+                    texto = modo.etiqueta,
+                    seleccionada = Ajustes.modoTema == modo,
+                    onClick = { Ajustes.ponerModoTema(context, modo) }
+                )
+            }
 
-        // Los colores dinámicos solo existen desde Android 12
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Colores del sistema")
-                    Text(
-                        "Usa los colores de tu fondo de pantalla",
-                        style = MaterialTheme.typography.bodySmall
+            // Los colores dinámicos solo existen desde Android 12
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Colores del sistema")
+                        Text(
+                            "Usa los colores de tu fondo de pantalla",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = Ajustes.colorDinamico,
+                        onCheckedChange = { Ajustes.ponerColorDinamico(context, it) }
                     )
                 }
-                Switch(
-                    checked = Ajustes.colorDinamico,
-                    onCheckedChange = { Ajustes.ponerColorDinamico(context, it) }
-                )
             }
         }
 
         Seccion("Biblioteca")
-        Text(
-            "Ignorar audios cortos (tonos, notas de voz)",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(bottom = 4.dp)
-        )
-        listOf(
-            0 to "No ignorar ninguno",
-            30 to "Menos de 30 segundos",
-            60 to "Menos de 60 segundos"
-        ).forEach { (segundos, etiqueta) ->
-            FilaOpcion(
-                texto = etiqueta,
-                seleccionada = Ajustes.duracionMinimaSeg == segundos,
-                onClick = { Ajustes.ponerDuracionMinima(context, segundos) }
+        Tarjeta {
+            Text(
+                "Ignorar audios cortos (tonos, notas de voz)",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 4.dp)
             )
+            listOf(
+                0 to "No ignorar ninguno",
+                30 to "Menos de 30 segundos",
+                60 to "Menos de 60 segundos"
+            ).forEach { (segundos, etiqueta) ->
+                FilaOpcion(
+                    texto = etiqueta,
+                    seleccionada = Ajustes.duracionMinimaSeg == segundos,
+                    onClick = { Ajustes.ponerDuracionMinima(context, segundos) }
+                )
+            }
         }
 
         // Solo se muestra si hay algo que ofrecer en esta versión
         if (Anuncios.opcionesPrivacidad || Anuncios.esDebug(context)) {
             Seccion("Anuncios")
-
-            // Obligatorio en las regiones donde la ley exige poder cambiar el consentimiento
-            if (Anuncios.opcionesPrivacidad) {
-                TextButton(onClick = { actividad?.let { Anuncios.mostrarOpcionesPrivacidad(it) } }) {
-                    Text("Privacidad de anuncios")
+            Tarjeta {
+                // Obligatorio en las regiones donde la ley exige poder cambiar el consentimiento
+                if (Anuncios.opcionesPrivacidad) {
+                    TextButton(onClick = { actividad?.let { Anuncios.mostrarOpcionesPrivacidad(it) } }) {
+                        Text("Privacidad de anuncios")
+                    }
                 }
-            }
 
-            // Herramienta de pruebas: no existe en la versión que publicarás
-            if (Anuncios.esDebug(context)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Simular versión sin anuncios")
-                        Text(
-                            "Solo visible en pruebas",
-                            style = MaterialTheme.typography.bodySmall
+                // Herramienta de pruebas: no existe en la versión que publicarás
+                if (Anuncios.esDebug(context)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Simular versión sin anuncios")
+                            Text(
+                                "Solo visible en pruebas",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = Anuncios.sinAnuncios,
+                            onCheckedChange = { valor ->
+                                actividad?.let { Anuncios.ponerSinAnuncios(it, valor) }
+                            }
                         )
                     }
-                    Switch(
-                        checked = Anuncios.sinAnuncios,
-                        onCheckedChange = { valor ->
-                            actividad?.let { Anuncios.ponerSinAnuncios(it, valor) }
-                        }
-                    )
                 }
             }
         }
 
         Seccion("Acerca de")
-        Text("Reproductor de música offline")
-        Text("ZAJE Soft", style = MaterialTheme.typography.bodySmall)
-        if (version.isNotEmpty()) {
-            Text("Versión $version", style = MaterialTheme.typography.bodySmall)
+        Tarjeta {
+            Text("Reproductor de música offline")
+            Text(
+                "ZAJE Soft",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (version.isNotEmpty()) {
+                Text(
+                    "Versión $version",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
