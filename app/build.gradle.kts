@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.zajeapps.musicplayer"
+    namespace = "com.zajetech.musicplayer"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.zajeapps.musicplayer"
+        applicationId = "com.zajetech.musicplayer"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -22,9 +22,9 @@ android {
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
@@ -35,7 +35,7 @@ android {
     buildFeatures {
         compose = true
     }
-}
+ }
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
