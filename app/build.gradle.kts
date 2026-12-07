@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.zajetech.musicplayer"
+    namespace = "com.zajesoft.musicplayer"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.zajetech.musicplayer"
+        applicationId = "com.zajesoft.musicplayer"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
